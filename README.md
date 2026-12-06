@@ -3,6 +3,14 @@
 **Compact, convert and erase Iceberg tables on one NVIDIA GPU, 3-10x faster and 2-3x cheaper than Spark on a
 CPU instance of similar price, with every answer checked against Iceberg's own reader.**
 
+> **Status (December 2026): prototype.**
+> - The results below come from the engine's AWS evaluation ([bench/REPORT.md](bench/REPORT.md)).
+> - The `jitmaint` CLI's CPU paths are tested in CI. Its GPU paths are being validated end to end on AWS.
+> - The image `ghcr.io/beestream-ai/jiticeberg-maint` is not published yet: build it with `docker build`
+>   (see [Build from source](#build-from-source)).
+> - Known issue: on two CH-benCHmark tables the GPU rewrite leaves the table unreadable. Until that is fixed,
+>   keep `--verify` on, which checks every compaction before you rely on it.
+
 Merge-on-read keeps Iceberg writes cheap by writing small delete files instead of rewriting data, and moves the
 cost to maintenance: compaction to fold the deletes back in, conversion of change-data-capture equality deletes
 into deletion vectors, and physical purges for GDPR erasure. jitmaint runs that maintenance on a GPU. Iceberg still
