@@ -1,3 +1,4 @@
 [submodule "engine"]
 	path = engine
 	url = https://github.com/beestream-ai/jitIceberg.git
+	branch = maint/engine-fixes
