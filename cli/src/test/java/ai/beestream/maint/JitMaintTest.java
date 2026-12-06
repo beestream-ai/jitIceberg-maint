@@ -4,7 +4,7 @@
  *
  *   http://www.apache.org/licenses/LICENSE-2.0
  */
-package ai.beestream.floe;
+package ai.beestream.maint;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -37,7 +37,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 /** The CLI's CPU-only parts: what CI checks on every change (the GPU paths are validated on AWS). */
-class FloeTest {
+class JitMaintTest {
   static final Schema SCHEMA =
       new Schema(
           Types.NestedField.required(1, "id", Types.LongType.get()),
@@ -107,15 +107,15 @@ class FloeTest {
     Table table = table(dir.resolve("k").toString(), 10);
     Path keys = dir.resolve("keys.txt");
     Files.writeString(keys, "3\n3\n\n9\n");
-    assertEquals(List.of(3L, 9L), Floe.keys(table, "id", keys.toString()));
-    assertEquals(List.of("3", "9"), Floe.keys(table, "name", keys.toString()));
-    assertThrows(Args.UsageException.class, () -> Floe.keys(table, "v", keys.toString()));
+    assertEquals(List.of(3L, 9L), JitMaint.keys(table, "id", keys.toString()));
+    assertEquals(List.of("3", "9"), JitMaint.keys(table, "name", keys.toString()));
+    assertThrows(Args.UsageException.class, () -> JitMaint.keys(table, "v", keys.toString()));
   }
 
   @Test
   void helpAndUnknownCommand() {
-    assertEquals(0, Floe.run("help"));
-    assertEquals(2, Floe.run("nope"));
+    assertEquals(0, JitMaint.run("help"));
+    assertEquals(2, JitMaint.run("nope"));
   }
 
   static Table table(String location, int rows) throws IOException {

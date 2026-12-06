@@ -4,9 +4,9 @@
  *
  *   http://www.apache.org/licenses/LICENSE-2.0
  */
-package ai.beestream.floe.gpu;
+package ai.beestream.maint.gpu;
 
-import ai.beestream.floe.Engine;
+import ai.beestream.maint.Engine;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -138,7 +138,7 @@ public final class TornadoEngine implements Engine {
   private void requireGpu(String command) {
     if (!available) {
       throw new IllegalStateException(
-          "'" + command + "' needs a GPU and none is usable here (run 'floe qualify'); "
+          "'" + command + "' needs a GPU and none is usable here (run 'jitmaint qualify'); "
               + "for compaction without a GPU, run Spark's CALL system.rewrite_data_files");
     }
   }

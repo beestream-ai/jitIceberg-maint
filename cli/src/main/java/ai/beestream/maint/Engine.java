@@ -4,7 +4,7 @@
  *
  *   http://www.apache.org/licenses/LICENSE-2.0
  */
-package ai.beestream.floe;
+package ai.beestream.maint;
 
 import java.util.Collection;
 import java.util.Map;
@@ -15,7 +15,7 @@ import org.apache.iceberg.Table;
  * builds and runs its CPU-only commands where the engine's GPU module is not built.
  */
 public interface Engine {
-  String GPU_ENGINE = "ai.beestream.floe.gpu.TornadoEngine";
+  String GPU_ENGINE = "ai.beestream.maint.gpu.TornadoEngine";
 
   /** Where the work would run: a GPU's name, or why there is none (the CPU twin then converts). */
   String device();

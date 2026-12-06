@@ -1,7 +1,7 @@
-# How floe works
+# How jitmaint works
 
 ```
-floe CLI (this repo)  ──►  engine: jitIceberg's iceberg-tornadovm  ──►  TornadoVM (Java -> CUDA)  +  libcudf (Parquet)
+jitmaint CLI (this repo)  ──►  engine: jitIceberg's iceberg-tornadovm  ──►  TornadoVM (Java -> CUDA)  +  libcudf (Parquet)
         │                         │
         │                         └── Iceberg core: planning, validation, commit
         └── Iceberg catalogs (Hadoop, Glue, REST), verification on the CPU (Iceberg's generic reader)
@@ -13,7 +13,7 @@ floe CLI (this repo)  ──►  engine: jitIceberg's iceberg-tornadovm  ──�
 - **Validates:** each commit against the snapshot it planned.
 - **Commits:** one `RewriteFiles` or `RowDelta` per operation.
 
-None of this changes, so floe's tables stay standard Iceberg, and its commits are ordinary Iceberg commits.
+None of this changes, so jitmaint's tables stay standard Iceberg, and its commits are ordinary Iceberg commits.
 
 ## What runs on the GPU
 
@@ -41,7 +41,7 @@ Before any data moves, the manifests and file statistics decide:
 ## Correctness
 
 - **Bounded by the start snapshot:** a commit is validated against the snapshot the operation planned. A
-  concurrent delete fails floe's commit; it is never lost.
+  concurrent delete fails jitmaint's commit; it is never lost.
 - **Scoped validation for conversion:** conversion validates only what it changes. The files it rewrites must
   still exist, and no vector may have been added to them concurrently. A newer equality delete stays for the next
   conversion.

@@ -4,7 +4,7 @@
  *
  *   http://www.apache.org/licenses/LICENSE-2.0
  */
-package ai.beestream.floe;
+package ai.beestream.maint;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -24,13 +24,13 @@ import org.apache.iceberg.Table;
 import org.apache.iceberg.hadoop.HadoopTables;
 import org.apache.iceberg.types.Type;
 
-/** {@code floe}: GPU table maintenance for Apache Iceberg. Run {@code floe help} for the commands. */
-public final class Floe {
+/** {@code jitmaint}: GPU table maintenance for Apache Iceberg. Run {@code jitmaint help} for the commands. */
+public final class JitMaint {
   static final String VERSION = "0.1.0";
 
   static final String USAGE =
       """
-      floe %s: GPU table maintenance for Apache Iceberg
+      jitmaint %s: GPU table maintenance for Apache Iceberg
 
       Commands (each works on one table: --table-path PATH, or --catalog hadoop|glue|rest ... --table db.t):
         qualify       is a GPU usable here, and does the engine support this table?
@@ -48,13 +48,13 @@ public final class Floe {
                --gpu-price / --cpu-price (USD/h for estimate)
 
       Examples:
-        floe qualify  --table-path /data/wh/db/events
-        floe estimate --catalog glue --warehouse s3://bucket/wh --table db.events
-        floe compact  --catalog rest --uri https://catalog.example.com --table db.events --verify
-        floe erase    --table-path /data/wh/db/customers --column customer_id --keys erase.txt
+        jitmaint qualify  --table-path /data/wh/db/events
+        jitmaint estimate --catalog glue --warehouse s3://bucket/wh --table db.events
+        jitmaint compact  --catalog rest --uri https://catalog.example.com --table db.events --verify
+        jitmaint erase    --table-path /data/wh/db/customers --column customer_id --keys erase.txt
       """;
 
-  private Floe() {}
+  private JitMaint() {}
 
   public static void main(String[] argv) {
     System.exit(run(argv));
@@ -65,7 +65,7 @@ public final class Floe {
     try {
       switch (args.command) {
         case "help", "-h", "--help" -> System.out.printf(USAGE, VERSION);
-        case "version", "--version" -> System.out.println("floe " + VERSION);
+        case "version", "--version" -> System.out.println("jitmaint " + VERSION);
         case "qualify" -> qualify(args);
         case "estimate" -> estimate(args);
         case "compact" -> compact(args);
@@ -78,12 +78,12 @@ public final class Floe {
       }
       return 0;
     } catch (Args.UsageException e) {
-      System.err.println("floe: " + e.getMessage() + "\n");
+      System.err.println("jitmaint: " + e.getMessage() + "\n");
       System.err.printf(USAGE, VERSION);
       return 2;
     } catch (RuntimeException e) {
-      System.err.println("floe: " + args.command + " failed: " + e.getMessage());
-      if (System.getenv("FLOE_DEBUG") != null) {
+      System.err.println("jitmaint: " + args.command + " failed: " + e.getMessage());
+      if (System.getenv("JITMAINT_DEBUG") != null) {
         e.printStackTrace();
       }
       return 1;
@@ -226,10 +226,10 @@ public final class Floe {
    */
   private static void quickstart(Args args) {
     Engine engine = engine();
-    String warehouse = Paths.get(args.get("warehouse", "/tmp/floe-quickstart")).toAbsolutePath().toString();
+    String warehouse = Paths.get(args.get("warehouse", "/tmp/jitmaint-quickstart")).toAbsolutePath().toString();
     int files = Integer.parseInt(args.get("files", "8"));
     long rowsPerFile = Long.parseLong(args.get("rows-per-file", "2000000"));
-    System.out.printf("floe quickstart: %s, %d files x %,d rows under %s%n", engine.device(), files, rowsPerFile, warehouse);
+    System.out.printf("jitmaint quickstart: %s, %d files x %,d rows under %s%n", engine.device(), files, rowsPerFile, warehouse);
     if (!Files.exists(Paths.get(warehouse, "eq1m"))) {
       engine.generate(warehouse, files, rowsPerFile);
     }
@@ -241,9 +241,9 @@ public final class Floe {
       "compact --table-path " + warehouse + "/mixed --verify",
     };
     for (String step : steps) {
-      System.out.println("\n$ floe " + step);
+      System.out.println("\n$ jitmaint " + step);
       if (run(step.split(" ")) != 0) {
-        throw new IllegalStateException("quickstart step failed: floe " + step);
+        throw new IllegalStateException("quickstart step failed: jitmaint " + step);
       }
     }
     // erasure: the ids 0, 7, 14, ... of the first 70,000 rows
@@ -257,9 +257,9 @@ public final class Floe {
       throw new UncheckedIOException(e);
     }
     String erase = "erase --table-path " + warehouse + "/none --column id --keys " + keys;
-    System.out.println("\n$ floe " + erase);
+    System.out.println("\n$ jitmaint " + erase);
     if (run(erase.split(" ")) != 0) {
-      throw new IllegalStateException("quickstart step failed: floe " + erase);
+      throw new IllegalStateException("quickstart step failed: jitmaint " + erase);
     }
     System.out.printf("%nquickstart done: %s has %,d rows%n", none.name(), Verify.fingerprint(none).rows());
   }
@@ -268,7 +268,7 @@ public final class Floe {
     Engine engine = Engine.load();
     if (engine == null) {
       throw new IllegalStateException(
-          "this floe build has no engine (built without TORNADOVM_HOME): use the release or the Docker image");
+          "this jitmaint build has no engine (built without TORNADOVM_HOME): use the release or the Docker image");
     }
     return engine;
   }

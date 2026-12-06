@@ -5,7 +5,7 @@
  *   http://www.apache.org/licenses/LICENSE-2.0
  */
 
-rootProject.name = 'floe'
+rootProject.name = 'jiticeberg-maint'
 
 // The engine is jitIceberg (Apache Iceberg with the GPU modules), pinned as the engine/ submodule. A composite
 // build substitutes its projects for the Iceberg coordinates the CLI declares, so the CLI always compiles against

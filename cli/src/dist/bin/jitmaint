@@ -1,20 +1,20 @@
 #!/usr/bin/env bash
-# floe: GPU table maintenance for Apache Iceberg. Runs the CLI on the JVM, with TornadoVM's module path when a
+# jitIceberg Maintenance: GPU table maintenance for Apache Iceberg. Runs the CLI on the JVM, with TornadoVM's module path when a
 # TornadoVM SDK is installed (TORNADOVM_HOME) so the GPU paths are available; without it only the CPU paths run.
-#   FLOE_HEAP (default 24g), FLOE_DEVICE_MEMORY (TornadoVM's device budget, default 20GB), FLOE_JAVA_OPTS (extra)
+#   JITMAINT_HEAP (default 24g), JITMAINT_DEVICE_MEMORY (TornadoVM's device budget, default 20GB), JITMAINT_JAVA_OPTS (extra)
 set -euo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 JAVA="${JAVA_HOME:+$JAVA_HOME/bin/}java"
 ARGS=(--enable-preview --enable-native-access=ALL-UNNAMED --add-opens=java.base/java.nio=ALL-UNNAMED
-      -Xmx"${FLOE_HEAP:-24g}")
+      -Xmx"${JITMAINT_HEAP:-24g}")
 if [ -n "${TORNADOVM_HOME:-}" ]; then
   ARGFILE="$TORNADOVM_HOME/tornado-argfile"
   if [ ! -f "$ARGFILE" ] && [ -f "$TORNADOVM_HOME/tornado-argfile.template" ]; then
     # SDKMAN installs ship only the argfile's template, with ${TORNADOVM_HOME} to expand
-    ARGFILE="${TMPDIR:-/tmp}/floe-tornado-argfile.$$"
+    ARGFILE="${TMPDIR:-/tmp}/jitmaint-tornado-argfile.$$"
     sed "s|\${TORNADOVM_HOME}|$TORNADOVM_HOME|g" "$TORNADOVM_HOME/tornado-argfile.template" > "$ARGFILE"
   fi
-  ARGS+=("@$ARGFILE" -Dtornado.device.memory="${FLOE_DEVICE_MEMORY:-20GB}" "-da:tornado..." "-da:uk.ac.manchester.tornado...")
+  ARGS+=("@$ARGFILE" -Dtornado.device.memory="${JITMAINT_DEVICE_MEMORY:-20GB}" "-da:tornado..." "-da:uk.ac.manchester.tornado...")
 fi
 # shellcheck disable=SC2086
-exec "$JAVA" "${ARGS[@]}" ${FLOE_JAVA_OPTS:-} -cp "$HERE/lib/*" ai.beestream.floe.Floe "$@"
+exec "$JAVA" "${ARGS[@]}" ${JITMAINT_JAVA_OPTS:-} -cp "$HERE/lib/*" ai.beestream.maint.JitMaint "$@"

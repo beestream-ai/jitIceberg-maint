@@ -1,4 +1,4 @@
-# floe on AWS: GPU table maintenance for Apache Iceberg
+# jitIceberg Maintenance on AWS: GPU table maintenance for Apache Iceberg
 
 **Status:** measured December 2026, AWS eu-north-1.
 **Audience:** lakehouse operators, managed table services, engine vendors.
@@ -6,7 +6,7 @@
 
 ## 1. Summary
 
-| Workload (all answers equal to Spark's) | floe, 1x L40S | Spark, same instance | Spark, Xeon 6 at similar price |
+| Workload (all answers equal to Spark's) | jitmaint, 1x L40S | Spark, same instance | Spark, Xeon 6 at similar price |
 |---|---|---|---|
 | Sorted compaction, TPC-DS SF100 `store_sales` (282M rows), three delete layouts | 26-28 s | 170-181 s | 77-83 s |
 | Grouped aggregate over `store_sales` with deletes | 0.36-0.48 s | 3.5-4.8 s | 1.35-1.85 s |
@@ -27,14 +27,14 @@
    - At SF10 with 1 in 1000 customers erased, the GPU's share is small: conversion took 3.7-4.0 s against 2.9-3.0 s
      on the CPU twin, and the purge about as long as Spark's.
 4. **Plain reads do not pay for a GPU.**
-   - On TPC-DS SF100 the RAPIDS Accelerator for Spark is the faster GPU engine: 3.42x over Spark against floe's
-     engine at 1.26x, and 1.85x faster than floe's engine reading from S3.
+   - On TPC-DS SF100 the RAPIDS Accelerator for Spark is the faster GPU engine: 3.42x over Spark against jitmaint's
+     engine at 1.26x, and 1.85x faster than jitmaint's engine reading from S3.
    - A similarly priced CPU instance runs plain TPC-DS cheaper than the GPU.
-   - floe is a maintenance product.
+   - jitmaint is a maintenance product.
 
 ## 2. System under test
 
-- **floe CLI** (this repo) on jitIceberg's engine: Apache Iceberg with a GPU module.
+- **jitmaint CLI** (this repo) on jitIceberg's engine: Apache Iceberg with a GPU module.
   - TornadoVM, built from source at a pinned commit with beehive-lab/TornadoVM#1374 and #1391.
   - NVIDIA libcudf 26.08 (CUDA 13).
   - JDK 21.

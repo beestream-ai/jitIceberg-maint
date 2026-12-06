@@ -1,16 +1,16 @@
-# floe: GPU table maintenance for Apache Iceberg
+# jitIceberg Maintenance: GPU table maintenance for Apache Iceberg
 
 **Compact, convert and erase Iceberg tables on one NVIDIA GPU, 3-10x faster and 2-3x cheaper than Spark on a
 CPU instance of similar price, with every answer checked against Iceberg's own reader.**
 
 Merge-on-read keeps Iceberg writes cheap by writing small delete files instead of rewriting data, and moves the
 cost to maintenance: compaction to fold the deletes back in, conversion of change-data-capture equality deletes
-into deletion vectors, and physical purges for GDPR erasure. floe runs that maintenance on a GPU. Iceberg still
+into deletion vectors, and physical purges for GDPR erasure. jitmaint runs that maintenance on a GPU. Iceberg still
 plans, validates and commits every operation; the GPU only does the per-row work (decode, apply deletes, sort,
 encode), through [TornadoVM](https://github.com/beehive-lab/TornadoVM) and NVIDIA's libcudf.
 
 ```
-$ docker run --rm --gpus all --ipc host -v /data:/data ghcr.io/beestream-ai/floe \
+$ docker run --rm --gpus all --ipc host -v /data:/data ghcr.io/beestream-ai/jiticeberg-maint \
     compact --table-path /data/wh/db/events --verify
   seconds               4.81
   data_files_removed    64
@@ -27,7 +27,7 @@ One `g6e.4xlarge` (NVIDIA L40S, 16 vCPUs, $3.19/h) against Spark 3.5 on the same
 `m8id.8xlarge` (Intel Xeon 6, 32 vCPUs, $2.22/h), eu-north-1 on-demand prices. TPC-DS SF100 `store_sales`
 (282M live rows), deleted three ways; every result equal to Spark's. Method and every run: [bench/REPORT.md](bench/REPORT.md).
 
-| Maintenance on TPC-DS SF100 `store_sales` | floe (L40S) | Spark, same instance | Spark, Xeon 6 at similar price |
+| Maintenance on TPC-DS SF100 `store_sales` | jitmaint (L40S) | Spark, same instance | Spark, Xeon 6 at similar price |
 |---|---|---|---|
 | Sorted compaction (position deletes / DVs / equality deletes) | 26-28 s | 170-181 s | 77-83 s |
 | Equality deletes to deletion vectors | 0.41-0.48 s | 156 s (Spark rewrites the data) | 77 s (rewrite) |
@@ -39,18 +39,18 @@ One `g6e.4xlarge` (NVIDIA L40S, 16 vCPUs, $3.19/h) against Spark 3.5 on the same
 - A GDPR erasure (delete, purge, expire) leaves no erased row read or stored, checked by reading every live file.
 - Conversion commits under a concurrent CDC writer (600 of 600 attempts) and loses no delete.
 
-**Where floe does not help:** plain analytical reads. For queries over tables without many deletes, NVIDIA's
+**Where jitmaint does not help:** plain analytical reads. For queries over tables without many deletes, NVIDIA's
 RAPIDS Accelerator for Spark is the faster GPU engine, and a CPU instance of similar price is cheaper than a GPU
-for plain TPC-DS. floe is for maintenance and delete-heavy tables.
+for plain TPC-DS. jitmaint is for maintenance and delete-heavy tables.
 
 ## Quickstart (5 minutes, any CUDA 13 GPU: L4, A10G, L40S, RTX)
 
 ```bash
-docker run --rm --gpus all --ipc host ghcr.io/beestream-ai/floe quickstart
+docker run --rm --gpus all --ipc host ghcr.io/beestream-ai/jiticeberg-maint quickstart
 ```
 
 It writes a 16M-row demo warehouse (synthetic rows; tables with position deletes, deletion vectors and equality
-deletes) under `/tmp/floe-quickstart`, then converts, compacts and erases, verifying each step. Expected end:
+deletes) under `/tmp/jitmaint-quickstart`, then converts, compacts and erases, verifying each step. Expected end:
 
 ```
 quickstart done: ... has 15,990,000 rows
@@ -59,14 +59,14 @@ quickstart done: ... has 15,990,000 rows
 Your own tables:
 
 ```bash
-floe qualify  --table-path /data/wh/db/events                         # GPU usable? table supported?
-floe estimate --catalog glue --warehouse s3://bucket/wh --table db.events   # time and $ vs Spark on CPU
-floe compact  --catalog glue --warehouse s3://bucket/wh --table db.events --verify
-floe convert  --catalog rest --uri https://catalog.example.com --table db.cdc_orders
-floe erase    --table-path /data/wh/db/customers --column customer_id --keys to-erase.txt
+jitmaint qualify  --table-path /data/wh/db/events                         # GPU usable? table supported?
+jitmaint estimate --catalog glue --warehouse s3://bucket/wh --table db.events   # time and $ vs Spark on CPU
+jitmaint compact  --catalog glue --warehouse s3://bucket/wh --table db.events --verify
+jitmaint convert  --catalog rest --uri https://catalog.example.com --table db.cdc_orders
+jitmaint erase    --table-path /data/wh/db/customers --column customer_id --keys to-erase.txt
 ```
 
-Run `floe help` for every command and option. Deploying on AWS (IAM, Glue, scheduling, cost):
+Run `jitmaint help` for every command and option. Deploying on AWS (IAM, Glue, scheduling, cost):
 [docs/DEPLOY-AWS.md](docs/DEPLOY-AWS.md).
 
 ## Commands
@@ -81,7 +81,7 @@ Run `floe help` for every command and option. Deploying on AWS (IAM, Glue, sched
 | `erase` | GDPR erasure: delete-keys, compact, expire older snapshots, then verify no erased row is read or stored | three |
 | `stats` | distinct-value sketches (Theta) of columns, written as Puffin statistics | one |
 
-Every commit is validated against the snapshot it planned: a concurrent commit that conflicts fails floe's commit,
+Every commit is validated against the snapshot it planned: a concurrent commit that conflicts fails jitmaint's commit,
 never the other way round. `--verify` reads the table back on the CPU with Iceberg's own reader.
 
 ## Supported, and what falls back
@@ -98,7 +98,7 @@ never the other way round. `--verify` reads the table back on the CPU with Icebe
 
 ## Inside Spark
 
-floe's engine also plugs into Spark 4.2 through two small Iceberg hooks (proposed upstream as
+jitmaint's engine also plugs into Spark 4.2 through two small Iceberg hooks (proposed upstream as
 [apache/iceberg#18897](https://github.com/apache/iceberg/pull/18897)): with the engine's `spark-submit-gpu`
 bundle, `CALL system.rewrite_data_files(...)` runs on the GPU with no SQL change. See
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/ALIGNMENT.md](docs/ALIGNMENT.md).
@@ -106,10 +106,10 @@ bundle, `CALL system.rewrite_data_files(...)` runs on the GPU with no SQL change
 ## Build from source
 
 ```bash
-git clone --recurse-submodules https://github.com/beestream-ai/floe && cd floe
-docker build -f docker/Dockerfile -t floe .            # CLI + engine + TornadoVM + libcudf
+git clone --recurse-submodules https://github.com/beestream-ai/jitIceberg-maint && cd jitmaint
+docker build -f docker/Dockerfile -t jitmaint .            # CLI + engine + TornadoVM + libcudf
 # or, without Docker: TornadoVM SDK in $TORNADOVM_HOME, JDK 21, libcudf on LD_LIBRARY_PATH
-./gradlew :cli:installDist && cli/build/install/cli/bin/floe qualify
+./gradlew :cli:installDist && cli/build/install/cli/bin/jitmaint qualify
 ```
 
 Without `TORNADOVM_HOME` the build skips the GPU module: `qualify`, `estimate` and the tests still run (that is
@@ -118,5 +118,5 @@ what CI does). The image uses TornadoVM 8.2.0 unless `docker/tornadovm-sdk.tar.g
 
 ## License
 
-Apache License 2.0. floe is built on Apache Iceberg (through [beestream-ai/jitIceberg](https://github.com/beestream-ai/jitIceberg)),
+Apache License 2.0. jitmaint is built on Apache Iceberg (through [beestream-ai/jitIceberg](https://github.com/beestream-ai/jitIceberg)),
 TornadoVM and NVIDIA libcudf; see [NOTICE](NOTICE).

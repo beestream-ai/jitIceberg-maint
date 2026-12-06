@@ -1,6 +1,6 @@
-# floe: GPU table maintenance for Apache Iceberg, in one image.
-#   docker build -f docker/Dockerfile -t floe .          (from the repo root, with the engine submodule checked out)
-#   docker run --rm --gpus all --ipc host floe quickstart
+# jitIceberg Maintenance: GPU table maintenance for Apache Iceberg, in one image.
+#   docker build -f docker/Dockerfile -t jitmaint .          (from the repo root, with the engine submodule checked out)
+#   docker run --rm --gpus all --ipc host jitmaint quickstart
 # The GPU and its driver come from the host (NVIDIA driver 580 or newer, for CUDA 13).
 
 ARG CUDA_IMAGE=nvidia/cuda:13.0.3-devel-ubuntu24.04
@@ -42,8 +42,8 @@ RUN python3 -m pip download --quiet --only-binary=:all: --extra-index-url https:
     && rm -rf /tmp/wheels \
     && find /opt/cudf -name '*.so*' -printf '%h\n' | sort -u | paste -sd: > /opt/cudf/ld_library_path
 COPY --from=tornadovm /opt/tornadovm /opt/tornadovm
-COPY --from=build /src/cli/build/install/cli /opt/floe
-ENV TORNADOVM_HOME=/opt/tornadovm CUDA_PATH=/usr/local/cuda PATH=/opt/floe/bin:$PATH
+COPY --from=build /src/cli/build/install/cli /opt/jitmaint
+ENV TORNADOVM_HOME=/opt/tornadovm CUDA_PATH=/usr/local/cuda PATH=/opt/jitmaint/bin:$PATH
 COPY docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod 666 /etc/passwd /etc/group
 WORKDIR /work

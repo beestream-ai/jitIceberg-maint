@@ -4,7 +4,7 @@
  *
  *   http://www.apache.org/licenses/LICENSE-2.0
  */
-package ai.beestream.floe;
+package ai.beestream.maint;
 
 import java.util.Map;
 import java.util.stream.Collectors;

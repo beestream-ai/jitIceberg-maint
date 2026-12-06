@@ -1,11 +1,11 @@
 # FAQ
 
-**Does floe change my tables or how other engines read them?**
-No. floe writes standard Parquet data files, deletion vectors and position deletes through Iceberg's API.
+**Does jitmaint change my tables or how other engines read them?**
+No. jitmaint writes standard Parquet data files, deletion vectors and position deletes through Iceberg's API.
 Spark, Trino, Flink and DuckDB read the result as they read any Iceberg table.
 
 **What if a commit conflicts with another writer?**
-floe's commit is validated against the snapshot it planned. On a conflict, floe's commit fails and the table is
+jitmaint's commit is validated against the snapshot it planned. On a conflict, jitmaint's commit fails and the table is
 left as it was; just run the command again. A delete committed by someone else is never lost.
 
 **What happens without a GPU?**
@@ -29,9 +29,9 @@ measured results used the source build.
 - For plain analytical reads, NVIDIA's RAPIDS Accelerator for Spark is faster, and a similarly priced CPU instance
   is cheaper.
 
-floe's case is maintenance. See [BENEFITS.md](BENEFITS.md#when-floe-does-not-pay).
+jitmaint's case is maintenance. See [BENEFITS.md](BENEFITS.md#when-jitmaint-does-not-pay).
 
 **Multi-GPU or a cluster?**
-- One floe process uses one GPU. Run one process per table or per partition range.
+- One jitmaint process uses one GPU. Run one process per table or per partition range.
 - The engine's Spark path runs compaction on executors' GPUs, checked on a two-executor local cluster; multi-node
   runs are not yet measured.

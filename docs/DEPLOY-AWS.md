@@ -1,7 +1,7 @@
-# Deploying floe on AWS
+# Deploying jitmaint on AWS
 
-floe runs as a container on one GPU instance next to your existing lakehouse. Your writers (Spark, Flink, Trino)
-and catalog (Glue, REST, Hadoop) stay as they are, and floe commits through Iceberg like any other writer.
+jitmaint runs as a container on one GPU instance next to your existing lakehouse. Your writers (Spark, Flink, Trino)
+and catalog (Glue, REST, Hadoop) stay as they are, and jitmaint commits through Iceberg like any other writer.
 
 ## 1. Pick an instance
 
@@ -13,7 +13,7 @@ and catalog (Glue, REST, Hadoop) stay as they are, and floe commits through Iceb
 
 - Use an AMI with the NVIDIA driver 580 or newer (CUDA 13); the AWS Deep Learning Base GPU AMI on Ubuntu 24.04
   works.
-- Give it a gp3 or instance-store volume for the S3 read cache (`FLOE_JAVA_OPTS=-Diceberg.tornadovm.cacheDir=...`).
+- Give it a gp3 or instance-store volume for the S3 read cache (`JITMAINT_JAVA_OPTS=-Diceberg.tornadovm.cacheDir=...`).
 
 ## 2. IAM
 
@@ -43,10 +43,10 @@ Minimal policy, with names to replace:
 ## 3. Run
 
 ```bash
-docker run --rm --gpus all --ipc host ghcr.io/beestream-ai/floe qualify   # GPU and driver check
-docker run --rm --gpus all --ipc host ghcr.io/beestream-ai/floe \
+docker run --rm --gpus all --ipc host ghcr.io/beestream-ai/jiticeberg-maint qualify   # GPU and driver check
+docker run --rm --gpus all --ipc host ghcr.io/beestream-ai/jiticeberg-maint \
   estimate --catalog glue --warehouse s3://YOUR_BUCKET/YOUR_WAREHOUSE --table YOUR_DB.events
-docker run --rm --gpus all --ipc host ghcr.io/beestream-ai/floe \
+docker run --rm --gpus all --ipc host ghcr.io/beestream-ai/jiticeberg-maint \
   compact --catalog glue --warehouse s3://YOUR_BUCKET/YOUR_WAREHOUSE --table YOUR_DB.events --json /work/out.json
 ```
 
@@ -63,11 +63,11 @@ The container picks up the instance role through the EC2 metadata service; no ke
 
 ## 5. What it costs
 
-`floe estimate` prints the expected GPU time and cost for a table against Spark on a similarly priced CPU
+`jitmaint estimate` prints the expected GPU time and cost for a table against Spark on a similarly priced CPU
 instance. The measured reference is a sorted compaction of TPC-DS SF100 `store_sales` (14.6 GB): 27 s on a
 `g6e.4xlarge`, 2.4 US cents, against 80 s and 5.1 US cents with Spark on an `m8id.8xlarge`.
 
 ## 6. Tear down
 
-Stop or terminate the instance. floe keeps no state outside your tables; the local read cache can be deleted at
+Stop or terminate the instance. jitmaint keeps no state outside your tables; the local read cache can be deleted at
 any time.

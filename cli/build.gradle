@@ -58,17 +58,17 @@ sourceSets {
   main {
     java {
       if (!gpu) {
-        exclude 'ai/beestream/floe/gpu/**'
+        exclude 'ai/beestream/maint/gpu/**'
       }
     }
   }
 }
 
 application {
-  mainClass = 'ai.beestream.floe.Floe'
+  mainClass = 'ai.beestream.maint.JitMaint'
 }
 
-// bin/floe is our own launcher (src/dist/bin): it adds TornadoVM's argfile when an SDK is present
+// bin/jitmaint is our own launcher (src/dist/bin): it adds TornadoVM's argfile when an SDK is present
 tasks.named('startScripts') { enabled = false }
 
 test {

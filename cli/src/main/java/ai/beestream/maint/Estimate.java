@@ -4,7 +4,7 @@
  *
  *   http://www.apache.org/licenses/LICENSE-2.0
  */
-package ai.beestream.floe;
+package ai.beestream.maint;
 
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -13,7 +13,7 @@ import java.util.Map;
 /**
  * What maintenance of a table would cost on one GPU against Spark on a CPU instance of similar price, from the
  * table's metadata and the rates measured on AWS (bench/REPORT.md). An estimate, not a measurement: the
- * measured speedups vary with the table's layout and deletes, so it gives the measured range, and {@code floe
+ * measured speedups vary with the table's layout and deletes, so it gives the measured range, and {@code jitmaint
  * compact} on the table itself is the real number.
  */
 final class Estimate {
@@ -27,7 +27,7 @@ final class Estimate {
       double sortedOverCpuMin, // dsops: sorted compaction, Spark on Xeon 6 over the GPU, three delete layouts
       double sortedOverCpuMax,
       double gpuConvertRowsPerSec, // dsops: equality deletes -> vectors, 282M live rows, slowest warm run
-      double cpuTwinConvertRowsPerSec, // the same conversion on the CPU (Floe's CPU twin), fastest warm run
+      double cpuTwinConvertRowsPerSec, // the same conversion on the CPU (the engine's CPU twin), fastest warm run
       double gpuPricePerHour, // g6e.4xlarge (1x L40S, 16 vCPUs), eu-north-1 on-demand
       double cpuPricePerHour, // m8id.8xlarge (Xeon 6, 32 vCPUs), eu-north-1 on-demand
       String gpuInstance,
@@ -106,7 +106,7 @@ final class Estimate {
     out.put(
         "basis",
         "measured on AWS (bench/REPORT.md); the speedup range depends on the table's layout and deletes, "
-            + "so run 'floe compact --dry-run' and then 'floe compact' for the real number");
+            + "so run 'jitmaint compact --dry-run' and then 'jitmaint compact' for the real number");
     return out;
   }
 

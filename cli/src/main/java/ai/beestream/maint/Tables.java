@@ -4,7 +4,7 @@
  *
  *   http://www.apache.org/licenses/LICENSE-2.0
  */
-package ai.beestream.floe;
+package ai.beestream.maint;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -43,7 +43,7 @@ final class Tables {
 
   static Catalog catalog(String type, Args args) {
     Map<String, String> props = new LinkedHashMap<>(catalogProperties(type, args));
-    return CatalogUtil.buildIcebergCatalog("floe", props, new Configuration());
+    return CatalogUtil.buildIcebergCatalog("jitmaint", props, new Configuration());
   }
 
   /** The catalog properties for a {@code --catalog} type, before any {@code --catalog.<key>} overrides. */

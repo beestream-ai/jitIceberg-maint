@@ -6,6 +6,6 @@
 set -uo pipefail
 TABLE="$1" INTERVAL="${2:-60}"
 while true; do
-  floe convert --table-path "$TABLE" || echo "conversion skipped this round (concurrent commit); retrying"
+  jitmaint convert --table-path "$TABLE" || echo "conversion skipped this round (concurrent commit); retrying"
   sleep "$INTERVAL"
 done
