@@ -1,0 +1,3 @@
+Put a TornadoVM SDK here as tornadovm-sdk.tar.gz to build the image with it (docker/build-tornadovm.sh makes one
+from source with beehive-lab/TornadoVM#1374 and #1391, which the 8.2.0 release lacks). Without it the image uses
+the TornadoVM 8.2.0 release. This file only keeps the Dockerfile's COPY glob from matching nothing.
