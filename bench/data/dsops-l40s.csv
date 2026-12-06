@@ -1,0 +1,8 @@
+op,table,gpu_n,gpu_min_ms,gpu_max_ms,cpu_twin_min_ms,cpu_twin_max_ms,spark_n,spark_min_ms,spark_max_ms,ratio,live_rows,gpu_detail,answers_equal
+agg,ss_dv,4,362.5,370.7,,,4,3510.7,3592.7,9.47,282240138,"114 files in 46 reads, 287997024 rows read, 282240138 live",yes
+agg,ss_eq,4,472.3,483.3,,,4,4682.8,4847.6,9.69,282240138,"116 files in 77 reads, 287997024 rows read, 282240138 live",yes
+agg,ss_pos,4,446.6,464.5,,,4,3609.7,3910.9,7.77,282240138,"116 files in 45 reads, 287997024 rows read, 282240138 live",yes
+eqremoval,ss_eq,2,410.4,477.1,1036.3,1055.5,2,155949.3,156412.4,326.87,282240138,"63 equality delete files -> 116 vectors, 0.29 GB written",yes
+sorted,ss_dv,2,26920.7,27590.7,,,2,180330.0,181224.5,6.54,282240138,"114 data + 32 delete files -> 111, 14.12 GB written",yes
+sorted,ss_eq,2,26948.9,27037.6,,,2,179690.6,180857.1,6.65,282240138,"116 data + 63 delete files -> 111, 14.12 GB written",yes
+sorted,ss_pos,2,25908.3,25951.7,,,2,169778.9,169821.0,6.54,282240138,"116 data + 116 delete files -> 111, 13.24 GB written",yes

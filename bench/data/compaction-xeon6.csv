@@ -1,0 +1,14 @@
+set,table,engine,median_ms,runs,rows_kept_no_deletes
+tpcds10,catalog_returns,spark,4191,3,False
+tpcds10,catalog_sales,spark,8997,3,False
+tpcds10,inventory,spark,10786,3,False
+tpcds10,store_returns,spark,6036,3,False
+tpcds10,store_sales,spark,11403,3,False
+tpcds10,web_returns,spark,1993,3,False
+tpcds10,web_sales,spark,7679,3,False
+tpch10,lineitem_eq,spark,8717,3,False
+tpch10,lineitem_pos,spark,7908,3,False
+wh100m,dv05,spark,7933,3,True
+wh100m,eq1m,spark,11438,3,False
+wh100m,mixed,spark,11887,3,False
+wh100m,pos05,spark,6531,3,False

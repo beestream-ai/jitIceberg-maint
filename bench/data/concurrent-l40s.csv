@@ -1,0 +1,5 @@
+run,table,engine,attempts,committed,converting,failed,writer_commits,writer_retries,attempt_ms_median,converting_ms_median,attempts_s,live_rows,oracle_rows,answers_equal
+short,eq1m,cpu,20,20,12,0,13,0,715,734,10.7,98992205,98992205,yes
+short,eq1m,gpu,20,20,3,0,4,0,22,312,3.1,99001113,99001113,yes
+long,eq1m,cpu,600,600,497,0,670,1,513,526,300.5,98343896,98343896,yes
+long,eq1m,gpu,600,600,100,0,104,0,21,191,31.6,98902178,98902178,yes

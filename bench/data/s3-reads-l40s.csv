@@ -1,0 +1,12 @@
+set,arm,queries,median_s,first_s,equal_to_spark,cache_bytes
+tpcds10,floe,103,285.1,451.7,103,2827469240
+tpcds10,rapids,103,271.8,311.4,103,
+tpcds10,spark,103,368.3,491.1,103,
+tpcds100,floe,103,1533.4,1950.1,103,26219357200
+tpcds100,rapids,103,829.9,897.3,103,
+tpcds100,spark,103,1938.5,2099.7,103,
+tpcds10dv,floe,103,298.6,456.7,103,2829987498
+tpcds10dv,spark,103,365.8,486.8,103,
+tpcds10eq,floe,103,274.2,487.0,103,2817654094
+tpcds10eq,rapids,103,289.4,333.8,103,
+tpcds10eq,spark,103,405.5,531.0,103,
