@@ -19,6 +19,13 @@ import java.util.Map;
 final class Estimate {
   private Estimate() {}
 
+  /**
+   * The GPU's fixed cost per command (device set-up, kernel compilation on first use), measured on a g6e.4xlarge
+   * by the product's own validation run (bench/VALIDATION.md): a 0.5 GB compaction took 2.0 s and a 16M-row
+   * conversion 2.8 s, against a throughput-only estimate near zero. It dominates small tables.
+   */
+  static final double GPU_START_SECONDS = 1.5;
+
   /** The measured rates and the prices they are priced at; each with where it was measured. */
   record Rates(
       double gpuSortedGbPerSec, // dsops: store_sales SF100, sorted compaction, L40S (g6e), slowest warm run
@@ -51,7 +58,7 @@ final class Estimate {
   static Map<String, String> of(TableProfile p, Rates r, boolean sorted) {
     Map<String, String> out = new LinkedHashMap<>();
     double gb = p.dataBytes() / 1e9;
-    double gpuSeconds = gb / r.gpuSortedGbPerSec();
+    double gpuSeconds = GPU_START_SECONDS + gb / r.gpuSortedGbPerSec();
     double lo = sorted ? r.sortedOverCpuMin() : r.binPackOverCpuMin();
     double hi = sorted ? r.sortedOverCpuMax() : r.binPackOverCpuMax();
     out.put("table", p.name());
@@ -90,7 +97,7 @@ final class Estimate {
             lo * r.cpuPricePerHour() / r.gpuPricePerHour(),
             hi * r.cpuPricePerHour() / r.gpuPricePerHour()));
     if (p.equalityDeleteFiles() > 0) {
-      double gpu = p.rows() / r.gpuConvertRowsPerSec();
+      double gpu = GPU_START_SECONDS + p.rows() / r.gpuConvertRowsPerSec();
       double twin = p.rows() / r.cpuTwinConvertRowsPerSec();
       out.put(
           "convert equality deletes",

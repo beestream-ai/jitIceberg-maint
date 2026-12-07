@@ -78,7 +78,7 @@ class JitMaintTest {
   void estimateScalesWithBytesAndRanges() {
     TableProfile p = new TableProfile("db.t", 2, 10, 53_000_000_000L, 1_000_000_000L, 0, 0, 3, 1000, 1, false, List.of());
     Map<String, String> e = Estimate.of(p, Estimate.MEASURED, true);
-    assertTrue(e.get("sorted compaction, GPU").startsWith("~100 s"), e.toString());
+    assertTrue(e.get("sorted compaction, GPU").startsWith("~102 s"), e.toString());
     assertTrue(e.containsKey("convert equality deletes"));
     assertTrue(e.get("sorted compaction, GPU saves").contains("x cost"));
     assertEquals(0.0, Estimate.dollars(0, 3.0));

@@ -5,7 +5,8 @@ CPU instance of similar price, with every answer checked against Iceberg's own r
 
 > **Status (December 2026): prototype.**
 > - The results below come from the engine's AWS evaluation ([bench/REPORT.md](bench/REPORT.md)).
-> - The `jitmaint` CLI's CPU paths are tested in CI. Its GPU paths are being validated end to end on AWS.
+> - The `jitmaint` CLI's CPU paths are tested in CI. Its GPU paths are validated end to end on an AWS L40S
+>   with TornadoVM 8.2.0: every command runs and verifies ([bench/VALIDATION.md](bench/VALIDATION.md)).
 > - The image `ghcr.io/beestream-ai/jiticeberg-maint` is not published yet: build it with `docker build`
 >   (see [Build from source](#build-from-source)).
 > - Known issue: on two CH-benCHmark tables the GPU rewrite leaves the table unreadable. Until that is fixed,
