@@ -12,7 +12,7 @@ FROM ${CUDA_IMAGE} AS tornadovm
 ARG TORNADOVM_VERSION=8.2.0
 RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates openjdk-21-jdk-headless \
     && rm -rf /var/lib/apt/lists/*
-ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
+ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 TORNADOVM_HOME=/opt/tornadovm
 COPY docker/tornadovm-sdk* /tmp/tornadovm/
 RUN cd /opt && if [ -f /tmp/tornadovm/tornadovm-sdk.tar.gz ]; then tar -xzf /tmp/tornadovm/tornadovm-sdk.tar.gz; \
       else curl -fsSL https://github.com/beehive-lab/TornadoVM/releases/download/v${TORNADOVM_VERSION}/tornadovm-${TORNADOVM_VERSION}-jdk21-cuda-linux-amd64.tar.gz | tar -xz; fi \
