@@ -10,7 +10,7 @@ ARG CUDA_IMAGE=nvidia/cuda:13.0.3-devel-ubuntu24.04
 # release lacks, see docs/FAQ.md), else the released SDK.
 FROM ${CUDA_IMAGE} AS tornadovm
 ARG TORNADOVM_VERSION=8.2.0
-RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates openjdk-21-jdk-headless \
+RUN apt-get update && apt-get install -y --no-install-recommends curl ca-certificates openjdk-21-jdk-headless python3 \
     && rm -rf /var/lib/apt/lists/*
 ENV JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64 TORNADOVM_HOME=/opt/tornadovm
 COPY docker/tornadovm-sdk* /tmp/tornadovm/
@@ -27,7 +27,7 @@ ENV TORNADOVM_HOME=/opt/tornadovm
 WORKDIR /src
 COPY . /src
 RUN ./gradlew --no-daemon -q :cli:installDist -x test \
-    && test -f cli/build/install/cli/lib/iceberg-tornadovm*.jar
+    && ls cli/build/install/cli/lib/ | grep -q "^iceberg-tornadovm"
 
 # ---- runtime -------------------------------------------------------------------------------------------------
 FROM ${CUDA_IMAGE}
