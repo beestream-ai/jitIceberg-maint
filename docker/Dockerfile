@@ -26,6 +26,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /
 ENV TORNADOVM_HOME=/opt/tornadovm
 WORKDIR /src
 COPY . /src
+# The engine's build reads its git metadata (version, git.properties): a source archive without .git gets one
+RUN cd engine && { git rev-parse --git-dir >/dev/null 2>&1 || { git init -q && git add -A >/dev/null \
+      && git -c user.name=build -c user.email=build@localhost commit -qm "engine sources"; }; }
 RUN ./gradlew --no-daemon -q :cli:installDist -x test \
     && ls cli/build/install/cli/lib/ | grep -q "^iceberg-tornadovm"
 

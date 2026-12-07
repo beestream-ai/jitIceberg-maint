@@ -71,8 +71,15 @@ application {
 // bin/jitmaint is our own launcher (src/dist/bin): it adds TornadoVM's argfile when an SDK is present
 tasks.named('startScripts') { enabled = false }
 
+// The engine's GPU module is compiled with Java 21's preview features (and runs with them), so the CLI that
+// links against it must be too.
+tasks.withType(JavaCompile).configureEach {
+  options.compilerArgs += ['--enable-preview']
+}
+
 test {
   useJUnitPlatform()
+  jvmArgs '--enable-preview'
 }
 
 distributions {
