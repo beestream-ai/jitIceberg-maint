@@ -1,0 +1,26 @@
+# The benchmark image: the jitmaint image plus what bench/reproduce.sh needs to regenerate the AWS results, at the
+# versions those runs used: DuckDB's TPC-DS generator, Apache Spark with Iceberg's Spark runtime (the baseline), and
+# the benchmark scripts.
+#   docker build -f docker/Dockerfile -t jitmaint .
+#   docker build -f docker/Dockerfile.bench -t jitmaint-bench .
+#   docker run --rm --gpus all --ipc host -v /data:/data jitmaint-bench /data 100      (see bench/README.md)
+ARG BASE=jitmaint
+FROM ${BASE}
+ARG SPARK_VERSION=3.5.9
+ARG ICEBERG_SPARK=1.12.0
+ARG DUCKDB_VERSION=1.5.6
+RUN apt-get update && apt-get install -y --no-install-recommends curl procps && rm -rf /var/lib/apt/lists/* \
+    && mkdir -p /opt/tools && cd /opt/tools \
+    && (curl -fsSL https://dlcdn.apache.org/spark/spark-${SPARK_VERSION}/spark-${SPARK_VERSION}-bin-hadoop3.tgz \
+        || curl -fsSL https://archive.apache.org/dist/spark/spark-${SPARK_VERSION}/spark-${SPARK_VERSION}-bin-hadoop3.tgz) | tar -xz \
+    && curl -fsSLO https://repo1.maven.org/maven2/org/apache/iceberg/iceberg-spark-runtime-3.5_2.12/${ICEBERG_SPARK}/iceberg-spark-runtime-3.5_2.12-${ICEBERG_SPARK}.jar \
+    && python3 -m pip install --break-system-packages --quiet duckdb==${DUCKDB_VERSION} \
+    && python3 -c "import duckdb; duckdb.connect().execute('INSTALL tpcds')" \
+    && cp -r /root/.duckdb /opt/duckdb-extensions && chmod -R a+rX /opt/duckdb-extensions
+ENV SPARK_HOME=/opt/tools/spark-${SPARK_VERSION}-bin-hadoop3 \
+    ICEBERG_SPARK_JAR=/opt/tools/iceberg-spark-runtime-3.5_2.12-${ICEBERG_SPARK}.jar \
+    DUCKDB_EXTENSIONS=/opt/duckdb-extensions/extensions
+COPY bench /opt/bench
+COPY engine/tornadovm/tpcds_partitioned_setup.py engine/tornadovm/tpcds_partitioned_bench.py /opt/bench/spark/
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh", "bash", "/opt/bench/reproduce.sh"]
+CMD ["--help"]

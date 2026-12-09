@@ -1,0 +1,7 @@
+table,engine,operation,run,warmup,ms,live_rows,checksum,cpu_s,detail
+ss_eq,gpu,convert,0,yes,714.6,282240138,9.930390e+11,3.16,"63 equality delete files -> 116 vectors, 0.29 GB written"
+ss_eq,gpu,convert,1,no,410.4,282240138,9.930390e+11,1.82,"63 equality delete files -> 116 vectors, 0.29 GB written"
+ss_eq,gpu,convert,2,no,477.1,282240138,9.930390e+11,1.93,"63 equality delete files -> 116 vectors, 0.29 GB written"
+ss_eq,cpu,convert,0,yes,1724.8,282240138,9.930390e+11,20.38,"63 equality delete files -> 116 vectors, 0.29 GB written"
+ss_eq,cpu,convert,1,no,1055.5,282240138,9.930390e+11,11.99,"63 equality delete files -> 116 vectors, 0.29 GB written"
+ss_eq,cpu,convert,2,no,1036.3,282240138,9.930390e+11,11.02,"63 equality delete files -> 116 vectors, 0.29 GB written"

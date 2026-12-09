@@ -1,0 +1,10 @@
+table,engine,operation,run,warmup,ms,live_rows,checksum,cpu_s,detail
+ss_pos,gpu,sorted,0,yes,27135.1,282240138,9.930390e+11,61.79,"116 data + 116 delete files -> 111, 13.24 GB written"
+ss_pos,gpu,sorted,1,no,25908.3,282240138,9.930390e+11,63.20,"116 data + 116 delete files -> 111, 13.24 GB written"
+ss_pos,gpu,sorted,2,no,25951.7,282240138,9.930390e+11,59.88,"116 data + 116 delete files -> 111, 13.24 GB written"
+ss_dv,gpu,sorted,0,yes,28395.1,282240138,9.930390e+11,61.33,"114 data + 32 delete files -> 111, 14.13 GB written"
+ss_dv,gpu,sorted,1,no,27590.7,282240138,9.930390e+11,60.96,"114 data + 32 delete files -> 111, 14.12 GB written"
+ss_dv,gpu,sorted,2,no,26920.7,282240138,9.930390e+11,62.46,"114 data + 32 delete files -> 111, 14.13 GB written"
+ss_eq,gpu,sorted,0,yes,28110.3,282240138,9.930390e+11,56.26,"116 data + 63 delete files -> 111, 14.13 GB written"
+ss_eq,gpu,sorted,1,no,27037.6,282240138,9.930390e+11,63.58,"116 data + 63 delete files -> 111, 14.12 GB written"
+ss_eq,gpu,sorted,2,no,26948.9,282240138,9.930390e+11,59.33,"116 data + 63 delete files -> 111, 14.12 GB written"

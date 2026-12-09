@@ -1,0 +1,4 @@
+table,engine,operation,run,warmup,ms,live_rows,checksum,cpu_s,detail
+ss_eq,spark,rewrite,0,yes,161969.5,282240138,9.930390e+11,,"116 data files -> 140, 14.59 GB written"
+ss_eq,spark,rewrite,1,no,155949.3,282240138,9.930390e+11,,"116 data files -> 140, 14.59 GB written"
+ss_eq,spark,rewrite,2,no,156412.4,282240138,9.930390e+11,,"116 data files -> 140, 14.59 GB written"

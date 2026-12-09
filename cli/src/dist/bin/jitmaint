@@ -17,4 +17,5 @@ if [ -n "${TORNADOVM_HOME:-}" ]; then
   ARGS+=("@$ARGFILE" -Dtornado.device.memory="${JITMAINT_DEVICE_MEMORY:-20GB}" "-da:tornado..." "-da:uk.ac.manchester.tornado...")
 fi
 # shellcheck disable=SC2086
-exec "$JAVA" "${ARGS[@]}" ${JITMAINT_JAVA_OPTS:-} -cp "$HERE/lib/*" ai.beestream.maint.JitMaint "$@"
+# JITMAINT_MAIN runs another class with the same JVM settings (bench/reproduce.sh runs the engine's TpcdsBench so)
+exec "$JAVA" "${ARGS[@]}" ${JITMAINT_JAVA_OPTS:-} -cp "$HERE/lib/*" "${JITMAINT_MAIN:-ai.beestream.maint.JitMaint}" "$@"

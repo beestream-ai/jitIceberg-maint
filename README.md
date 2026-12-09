@@ -37,6 +37,17 @@ One `g6e.4xlarge` (NVIDIA L40S, 16 vCPUs, $3.19/h) against Spark 3.5 on the same
 `m8id.8xlarge` (Intel Xeon 6, 32 vCPUs, $2.22/h), eu-north-1 on-demand prices. TPC-DS SF100 `store_sales`
 (282M live rows), deleted three ways; every result equal to Spark's. Method and every run: [bench/REPORT.md](bench/REPORT.md).
 
+**AWS instances used** (eu-north-1, on-demand prices of December 2026):
+
+| Role | Instance | Hardware | $/h |
+|---|---|---|---|
+| GPU: jitmaint, and Spark on the same host | `g6e.4xlarge` | 1x NVIDIA L40S 48 GB, 16 vCPUs, 128 GB, NVMe | 3.187 |
+| CPU at similar price: Spark | `m8id.8xlarge` | Intel Xeon 6, 32 vCPUs, 128 GB, NVMe | 2.218 |
+| CDC tables (CH-benCHmark) | `g5.8xlarge`, held to 16 vCPUs | 1x NVIDIA A10G 24 GB | priced as `g5.4xlarge`, 1.722 |
+
+**Reproduce it** with one command per instance (TPC-DS SF100 generated, loaded, deleted three ways, maintained by
+jitmaint and by Spark, every run checked): [bench/README.md](bench/README.md).
+
 | Maintenance on TPC-DS SF100 `store_sales` | jitmaint (L40S) | Spark, same instance | Spark, Xeon 6 at similar price |
 |---|---|---|---|
 | Sorted compaction (position deletes / DVs / equality deletes) | 26-28 s | 170-181 s | 77-83 s |

@@ -117,6 +117,10 @@
 
 ## 7. Reproducibility
 
-`bench/run-aws.sh` (to come) launches a `g6e.4xlarge` and an `m8id.8xlarge`, generates the data, and runs the
-same phases. The campaign that produced these numbers used the beestream evaluation runner; its phases are the
-`compaction`, `dsops`, `lst23`, `concurrent` and `gdpr` steps listed above.
+[README.md](README.md) in this directory reproduces the headline workload (TPC-DS SF100 `store_sales`, sorted
+compaction and equality-delete removal, jitmaint against Spark) with one command per instance: `docker/Dockerfile.bench`
+pins the versions above (Spark 3.5.9, Iceberg 1.12.0, DuckDB 1.5.6), and `bench/reproduce.sh` runs the same
+measurement code as these results (the engine's `TpcdsBench` and `tpcds_partitioned_bench.py`). `bench/summarize.py`
+prints the results table from its CSVs, and from the CSVs in [data/](data/). The other workloads (LST-Bench,
+CH-benCHmark, GDPR erasure, reads) ran in the beestream evaluation runner, from the engine's scripts under
+`engine/tornadovm/`.

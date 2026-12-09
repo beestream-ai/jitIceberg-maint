@@ -1,0 +1,10 @@
+table,engine,operation,run,warmup,ms,live_rows,checksum,cpu_s,detail
+ss_pos,spark,sorted,0,yes,77780.2,282240138,9.930390e+11,,"116 data files -> 105, 13.65 GB written"
+ss_pos,spark,sorted,1,no,77421.4,282240138,9.930390e+11,,"116 data files -> 105, 13.65 GB written"
+ss_pos,spark,sorted,2,no,79389.6,282240138,9.930390e+11,,"116 data files -> 105, 13.64 GB written"
+ss_dv,spark,sorted,0,yes,83341.3,282240138,9.930390e+11,,"114 data files -> 107, 14.62 GB written"
+ss_dv,spark,sorted,1,no,81537.5,282240138,9.930390e+11,,"114 data files -> 107, 14.63 GB written"
+ss_dv,spark,sorted,2,no,81719.9,282240138,9.930390e+11,,"114 data files -> 108, 14.62 GB written"
+ss_eq,spark,sorted,0,yes,81600.4,282240138,9.930390e+11,,"116 data files -> 110, 14.62 GB written"
+ss_eq,spark,sorted,1,no,82562.0,282240138,9.930390e+11,,"116 data files -> 110, 14.63 GB written"
+ss_eq,spark,sorted,2,no,83652.0,282240138,9.930390e+11,,"116 data files -> 109, 14.63 GB written"
