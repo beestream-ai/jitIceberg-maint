@@ -9,8 +9,9 @@ CPU instance of similar price, with every answer checked against Iceberg's own r
 >   with TornadoVM 8.2.0: every command runs and verifies ([bench/VALIDATION.md](bench/VALIDATION.md)).
 > - The image `ghcr.io/beestream-ai/jiticeberg-maint` is not published yet: build it with `docker build`
 >   (see [Build from source](#build-from-source)).
-> - Known issue: on two CH-benCHmark tables the GPU rewrite leaves the table unreadable. Until that is fixed,
->   keep `--verify` on, which checks every compaction before you rely on it.
+> - Known limitation: on change-data-capture tables (Flink CDC, many equality-delete files) the GPU rewrite is
+>   correct but writes about one output file per input file; Spark's rewriter packs them into a few. Run a
+>   bin-pack pass afterwards if the file count matters. `--verify` checks every compaction either way.
 
 Merge-on-read keeps Iceberg writes cheap by writing small delete files instead of rewriting data, and moves the
 cost to maintenance: compaction to fold the deletes back in, conversion of change-data-capture equality deletes
@@ -47,6 +48,8 @@ One `g6e.4xlarge` (NVIDIA L40S, 16 vCPUs, $3.19/h) against Spark 3.5 on the same
   beside.
 - A GDPR erasure (delete, purge, expire) leaves no erased row read or stored, checked by reading every live file.
 - Conversion commits under a concurrent CDC writer (600 of 600 attempts) and loses no delete.
+- CDC tables (CH-benCHmark from a Flink CDC pipeline, all four tables): GPU compaction is 3.4-12x faster than Spark on
+  the same A10G instance, with rows and checksums unchanged (see the limitation above on output file counts).
 
 **Where jitmaint does not help:** plain analytical reads. For queries over tables without many deletes, NVIDIA's
 RAPIDS Accelerator for Spark is the faster GPU engine, and a CPU instance of similar price is cheaper than a GPU
@@ -115,7 +118,7 @@ bundle, `CALL system.rewrite_data_files(...)` runs on the GPU with no SQL change
 ## Build from source
 
 ```bash
-git clone --recurse-submodules https://github.com/beestream-ai/jitIceberg-maint && cd jitmaint
+git clone --recurse-submodules https://github.com/beestream-ai/jitIceberg-maint && cd jitIceberg-maint
 docker build -f docker/Dockerfile -t jitmaint .            # CLI + engine + TornadoVM + libcudf
 # or, without Docker: TornadoVM SDK in $TORNADOVM_HOME, JDK 21, libcudf on LD_LIBRARY_PATH
 ./gradlew :cli:installDist && cli/build/install/cli/bin/jitmaint qualify

@@ -107,9 +107,13 @@
     cluster, but multi-node runs are not yet measured.
 - **Stack:** results used a TornadoVM build with two fixes that the 8.2.0 release lacks (see
   [docs/FAQ.md](../docs/FAQ.md)).
-- **Known limitation:** CH-benCHmark compaction on the GPU is excluded. It has an open issue (a string-heavy table
-  exceeded a buffer sized from Parquet statistics, now fixed and being validated, and a second failure under
-  investigation).
+- **CDC tables:** CH-benCHmark (four tables from a Flink CDC pipeline, AWS A10G `g5.8xlarge`, two runs each,
+  2026-12-07): the GPU rewrite reads back equal (rows and checksum) with no delete file left, 3.4-12x faster than
+  Spark's rewriter on the same instance (order_line 8.4-13.8 s vs 100-102 s, stock 6.3-7.8 s vs 47-64 s,
+  customer 6.6-8.1 s vs 27 s, new_order 1.5-3.2 s vs 15 s). Two earlier failures are resolved: a string column
+  larger than its Parquet statistics suggested (fixed in the engine) and a stale read-back in the benchmark
+  harness. **Limitation:** the GPU writes 218-245 output files where Spark writes 1-3, because it batches only files
+  that share an equality-delete set and almost every CDC data file has its own.
 
 ## 7. Reproducibility
 
