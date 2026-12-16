@@ -4,7 +4,7 @@
 jitmaint CLI (this repo)  ──►  engine: jitIceberg's iceberg-tornadovm  ──►  TornadoVM (Java -> CUDA)  +  libcudf (Parquet)
         │                         │
         │                         └── Iceberg core: planning, validation, commit
-        └── Iceberg catalogs (Hadoop, Glue, REST), verification on the CPU (Iceberg's generic reader)
+        └── Iceberg catalogs (Hadoop, Glue, REST incl. watsonx.data), verification on the CPU (Iceberg's generic reader)
 ```
 
 ## What Iceberg does

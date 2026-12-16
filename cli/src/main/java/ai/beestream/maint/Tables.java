@@ -6,8 +6,14 @@
  */
 package ai.beestream.maint;
 
+import java.io.IOException;
+import java.io.Reader;
+import java.io.UncheckedIOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.Properties;
 import org.apache.hadoop.conf.Configuration;
 import org.apache.iceberg.CatalogUtil;
 import org.apache.iceberg.Table;
@@ -23,8 +29,14 @@ import org.apache.iceberg.hadoop.HadoopTables;
  *   --catalog hadoop --warehouse s3://bucket/wh --table db.t     a Hadoop catalog
  *   --catalog glue   --warehouse s3://bucket/wh --table db.t     AWS Glue (S3FileIO)
  *   --catalog rest   --uri https://... --table db.t              an Iceberg REST catalog
+ *   --catalog-file catalog.properties                           catalog properties from a file
  *   --catalog.&lt;key&gt; value                                       any further catalog property
  * </pre>
+ *
+ * <p>Secrets can come from the environment instead of the command line: {@code JITMAINT_CATALOG_TOKEN} (the
+ * REST catalog's bearer token, property {@code token}), {@code JITMAINT_S3_ACCESS_KEY_ID} and {@code
+ * JITMAINT_S3_SECRET_ACCESS_KEY}. Later sources win: type defaults, then the file, then the environment, then
+ * {@code --catalog.<key>} flags.
  */
 final class Tables {
   private Tables() {}
@@ -46,8 +58,19 @@ final class Tables {
     return CatalogUtil.buildIcebergCatalog("jitmaint", props, new Configuration());
   }
 
-  /** The catalog properties for a {@code --catalog} type, before any {@code --catalog.<key>} overrides. */
+  /** Environment variables that fill a catalog property, so secrets stay off the command line. */
+  static final Map<String, String> ENV_PROPERTIES =
+      Map.of(
+          "JITMAINT_CATALOG_TOKEN", "token",
+          "JITMAINT_S3_ACCESS_KEY_ID", "s3.access-key-id",
+          "JITMAINT_S3_SECRET_ACCESS_KEY", "s3.secret-access-key");
+
   static Map<String, String> catalogProperties(String type, Args args) {
+    return catalogProperties(type, args, System.getenv());
+  }
+
+  /** The catalog properties for a {@code --catalog} type: defaults, file, environment, then flags. */
+  static Map<String, String> catalogProperties(String type, Args args, Map<String, String> env) {
     Map<String, String> props = new LinkedHashMap<>();
     switch (type) {
       case "hadoop" -> {
@@ -68,7 +91,29 @@ final class Tables {
       }
       default -> throw new Args.UsageException("unknown --catalog " + type + " (hadoop, glue or rest)");
     }
+    if (args.has("catalog-file")) {
+      props.putAll(readProperties(Path.of(args.get("catalog-file"))));
+    }
+    ENV_PROPERTIES.forEach(
+        (var, key) -> {
+          String v = env.get(var);
+          if (v != null && !v.isEmpty()) {
+            props.put(key, v);
+          }
+        });
     props.putAll(args.prefixed("catalog."));
     return props;
+  }
+
+  private static Map<String, String> readProperties(Path file) {
+    Properties p = new Properties();
+    try (Reader r = Files.newBufferedReader(file)) {
+      p.load(r);
+    } catch (IOException e) {
+      throw new UncheckedIOException("cannot read --catalog-file " + file, e);
+    }
+    Map<String, String> out = new LinkedHashMap<>();
+    p.stringPropertyNames().forEach(k -> out.put(k, p.getProperty(k)));
+    return out;
   }
 }

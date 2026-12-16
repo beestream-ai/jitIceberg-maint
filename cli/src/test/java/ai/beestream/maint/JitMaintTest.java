@@ -66,6 +66,29 @@ class JitMaintTest {
   }
 
   @Test
+  void restCatalogFromFileEnvAndFlags() throws IOException {
+    Path file = dir.resolve("watsonx.properties");
+    Files.writeString(
+        file, "s3.endpoint=http://file\ns3.path-style-access=true\ntoken=from-file\nclient.region=us-south\n");
+    Map<String, String> env = Map.of("JITMAINT_CATALOG_TOKEN", "from-env", "JITMAINT_S3_ACCESS_KEY_ID", "ak");
+    Map<String, String> rest =
+        Tables.catalogProperties(
+            "rest",
+            Args.parse(
+                "x", "--uri", "https://mds/mds/iceberg", "--warehouse", "iceberg_data",
+                "--catalog-file", file.toString(), "--catalog.s3.endpoint", "http://flag"),
+            env);
+    assertEquals("rest", rest.get("type"));
+    assertEquals("https://mds/mds/iceberg", rest.get("uri"));
+    assertEquals("iceberg_data", rest.get("warehouse"));
+    assertEquals("true", rest.get("s3.path-style-access"));
+    assertEquals("from-env", rest.get("token"));
+    assertEquals("ak", rest.get("s3.access-key-id"));
+    assertEquals("http://flag", rest.get("s3.endpoint"));
+    assertFalse(rest.containsKey("s3.secret-access-key"));
+  }
+
+  @Test
   void jsonEscapesAndNests() {
     java.util.LinkedHashMap<String, Object> m = new java.util.LinkedHashMap<>();
     m.put("a", 1);

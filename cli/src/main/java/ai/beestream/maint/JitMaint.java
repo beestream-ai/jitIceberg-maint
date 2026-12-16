@@ -45,7 +45,8 @@ public final class JitMaint {
         help | version
 
       Options: --dry-run (plan only)  --json FILE (write the result)  --catalog.<key> VALUE (catalog property)
-               --gpu-price / --cpu-price (USD/h for estimate)
+               --catalog-file FILE (catalog properties)  --gpu-price / --cpu-price (USD/h for estimate)
+      Secrets: JITMAINT_CATALOG_TOKEN, JITMAINT_S3_ACCESS_KEY_ID, JITMAINT_S3_SECRET_ACCESS_KEY
 
       Examples:
         jitmaint qualify  --table-path /data/wh/db/events

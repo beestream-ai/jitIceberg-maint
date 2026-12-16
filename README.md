@@ -90,7 +90,8 @@ jitmaint erase    --table-path /data/wh/db/customers --column customer_id --keys
 ```
 
 Run `jitmaint help` for every command and option. Deploying on AWS (IAM, Glue, scheduling, cost):
-[docs/DEPLOY-AWS.md](docs/DEPLOY-AWS.md).
+[docs/DEPLOY-AWS.md](docs/DEPLOY-AWS.md). Maintaining IBM watsonx.data tables through its Iceberg REST catalog:
+[docs/DEPLOY-WATSONX.md](docs/DEPLOY-WATSONX.md).
 
 ## Commands
 
