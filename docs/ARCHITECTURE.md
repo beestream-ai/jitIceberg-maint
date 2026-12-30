@@ -26,8 +26,15 @@ None of this changes, so jitmaint's tables stay standard Iceberg, and its commit
 - **Conversion:** only the equality-delete key columns are read. Each matching row becomes a position in a
   per-file deletion vector (format v3) or a file-scoped position delete (v2), and the equality-delete files are
   removed in the same commit.
-- **Erasure:** keys become deletion vectors, a compaction purges the rows, and snapshot expiry removes the old
-  files. The CLI then reads back every live file on the CPU.
+- **Erasure:** keys become deletion vectors, a compaction purges the rows, and older snapshots are expired.
+  - Snapshot expiry alone keeps the files the current snapshot's compaction replaced, so the CLI deletes every data
+    and delete file that the table's snapshots recorded and none reads any more.
+  - The CLI then reads back every live file on the CPU and checks that the replaced files are gone.
+  - A file that a branch, a tag or a retained snapshot still reads is never deleted: `erase` then reports
+    `verified: NO` and fails. Drop the reference and run it again.
+  - Not covered: files no snapshot recorded (failed writes, or files left by an expiry whose snapshots are gone;
+    use Spark's `remove_orphan_files`), older object versions in a versioned bucket, and the column minimum and
+    maximum values that the compaction's manifest keeps for the replaced files.
 
 ## Table metadata plans the device work
 

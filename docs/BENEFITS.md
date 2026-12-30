@@ -18,8 +18,9 @@ and `jitmaint compact --dry-run` before you commit to anything.
   - jitmaint converts them into deletion vectors in under a second on a 282M-row table, without rewriting data.
   - It commits under a concurrent writer: 600 of 600 attempts committed, and no delete was lost.
 - **GDPR and CCPA erasure with proof.**
-  - `jitmaint erase` deletes, purges and expires in one command.
-  - It then reads every live data file to show that no erased row is read or stored.
+  - `jitmaint erase` deletes, purges, expires and removes the replaced files in one command.
+  - It then reads every live data file to show that no erased row is read or stored, and checks that the replaced
+    files are gone from storage.
 - **No change to queries or writers.**
   - The tables stay standard Iceberg, readable by Spark, Trino, Flink and DuckDB.
   - jitmaint commits through Iceberg's API, validated like any other writer.

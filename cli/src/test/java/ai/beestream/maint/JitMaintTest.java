@@ -142,9 +142,13 @@ class JitMaintTest {
   }
 
   static Table table(String location, int rows) throws IOException {
+    return table(location, rows, 2);
+  }
+
+  static Table table(String location, int rows, int formatVersion) throws IOException {
     Table table =
         new HadoopTables(new Configuration())
-            .create(SCHEMA, PartitionSpec.unpartitioned(), Map.of(TableProperties.FORMAT_VERSION, "2"), location);
+            .create(SCHEMA, PartitionSpec.unpartitioned(), Map.of(TableProperties.FORMAT_VERSION, Integer.toString(formatVersion)), location);
     OutputFile out = table.io().newOutputFile(location + "/data/f0.parquet");
     FileAppender<Record> appender =
         Parquet.write(out).schema(SCHEMA).createWriterFunc(type -> GenericParquetWriter.create(SCHEMA, type)).build();

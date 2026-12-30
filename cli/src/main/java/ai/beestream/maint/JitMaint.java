@@ -38,8 +38,9 @@ public final class JitMaint {
         compact       rewrite the data files with every delete applied (one commit)   [--sorted] [--verify]
         convert       equality deletes -> deletion vectors, no data rewritten (GPU, or the CPU twin)
         delete-keys   delete the rows whose --column holds a key in --keys FILE, as deletion vectors
-        erase         GDPR erasure: delete-keys, then compact and expire, then verify no erased row
-                      is read or stored      --column C --keys FILE [--expire-all]
+        erase         GDPR erasure: delete-keys, compact, expire and delete the replaced files, then
+                      verify no erased row is read or stored and those files are gone
+                          --column C --keys FILE [--expire-all]
         stats         distinct-value sketches (Puffin) of --columns a,b
         quickstart    write a 16M-row demo warehouse with deletes and run convert, compact and erase on it
         help | version
@@ -178,40 +179,54 @@ public final class JitMaint {
 
   /**
    * GDPR erasure ("right to be forgotten"): the rows of the given keys are deleted (deletion vectors), the
-   * files holding them rewritten without them, and older snapshots expired so no live metadata reaches a file
-   * that still stores an erased row; then the table and every live file are read back on the CPU.
+   * files holding them rewritten without them, older snapshots expired, and every file they alone referenced
+   * deleted from storage. Then the table and every live file are read back on the CPU, and the replaced files
+   * checked to be gone. A file that a branch, a tag or a retained snapshot still references is kept, and the
+   * erasure reported as incomplete.
    */
   private static void erase(Args args) {
     Table table = Tables.load(args);
     String column = args.require("column");
     List<Object> keys = keys(table, column, args.require("keys"));
-    Map<String, Object> out = new LinkedHashMap<>();
-    out.put("keys", keys.size());
     if (args.flag("dry-run")) {
+      Map<String, Object> out = new LinkedHashMap<>();
+      out.put("keys", keys.size());
       Verify.Erasure now = Verify.erasure(table, column, new HashSet<>(keys));
       out.put("rows_to_erase", now.rowsRead());
       report(args, out);
       return;
     }
-    Engine engine = engine();
+    erase(args, table, column, keys, engine());
+  }
+
+  static void erase(Args args, Table table, String column, List<Object> keys, Engine engine) {
+    Map<String, Object> out = new LinkedHashMap<>();
+    out.put("keys", keys.size());
     long start = System.nanoTime();
     out.put("delete", engine.deleteKeys(table, column, keys));
     table.refresh();
     out.put("purge", engine.compact(table, table.sortOrder().isSorted()));
     table.refresh();
     long expireStart = System.nanoTime();
+    Set<String> recorded = TableFiles.recorded(table); // before the expiry deletes the manifests that list them
     long cutoff = System.currentTimeMillis() + 1;
     table.expireSnapshots().expireOlderThan(cutoff).retainLast(1).commit();
+    TableFiles.deleteUnreferenced(table, recorded);
     out.put("expire_seconds", Math.round((System.nanoTime() - expireStart) / 1e7) / 100.0);
     out.put("seconds", Math.round((System.nanoTime() - start) / 1e7) / 100.0);
-    Verify.Erasure check = Verify.erasure(table, column, new HashSet<>(keys));
+    Verify.Erasure check = Verify.erasure(table, column, new HashSet<>(keys), recorded);
     out.put("erased_rows_read", check.rowsRead());
     out.put("erased_rows_stored", check.rowsStored());
     out.put("delete_files_left", check.deleteFilesLeft());
-    out.put("verified", check.complete() ? "yes (no erased row read or stored)" : "NO");
+    out.put("replaced_files_left", check.replacedFilesLeft());
+    out.put("verified", check.complete() ? "yes (no erased row read or stored, replaced files gone)" : "NO");
     report(args, out);
     if (!check.complete()) {
-      throw new IllegalStateException("erasure incomplete: " + check);
+      throw new IllegalStateException(
+          "erasure incomplete: " + check
+              + (check.replacedFilesLeft() > 0
+                  ? "; the replaced files left are referenced by a branch, a tag or a retained snapshot, or could not be deleted"
+                  : ""));
     }
   }
 

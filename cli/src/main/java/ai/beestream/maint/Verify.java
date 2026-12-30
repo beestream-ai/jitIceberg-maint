@@ -9,6 +9,7 @@ package ai.beestream.maint;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
@@ -56,14 +57,22 @@ final class Verify {
     return new Fingerprint(rows, sum);
   }
 
-  /** Erased keys still present: as the table reads them (deletes applied), and as its live files store them. */
-  record Erasure(long rowsRead, long rowsStored, long deleteFilesLeft) {
+  /**
+   * Erased keys still present: as the table reads them (deletes applied), and as its live files store them; and the
+   * files the current snapshot no longer reads that are still on storage.
+   */
+  record Erasure(long rowsRead, long rowsStored, long deleteFilesLeft, long replacedFilesLeft) {
     boolean complete() {
-      return rowsRead == 0 && rowsStored == 0 && deleteFilesLeft == 0;
+      return rowsRead == 0 && rowsStored == 0 && deleteFilesLeft == 0 && replacedFilesLeft == 0;
     }
   }
 
   static Erasure erasure(Table table, String column, Set<Object> keys) {
+    return erasure(table, column, keys, Set.of());
+  }
+
+  /** {@code recorded}: the files the table's snapshots knew before the expiry ({@link TableFiles#recorded}). */
+  static Erasure erasure(Table table, String column, Set<Object> keys, Set<String> recorded) {
     table.refresh();
     long read = 0;
     try (CloseableIterable<Record> records = IcebergGenerics.read(table).select(column).build()) {
@@ -97,6 +106,9 @@ final class Verify {
     } catch (IOException e) {
       throw new UncheckedIOException(e);
     }
-    return new Erasure(read, stored, deletesLeft);
+    Set<String> replaced = new HashSet<>(recorded);
+    replaced.removeAll(TableFiles.current(table));
+    long replacedLeft = replaced.parallelStream().filter(f -> table.io().newInputFile(f).exists()).count();
+    return new Erasure(read, stored, deletesLeft, replacedLeft);
   }
 }
