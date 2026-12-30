@@ -22,8 +22,8 @@
    writer committing every few hundred milliseconds, all 600 conversions committed, and the answers were equal to
    a never-converted copy.
 3. **GDPR erasure is complete and checked, but not faster at this scale.**
-   - After erase, purge and expire, no erased row is read or stored in any of seven TPC-DS tables. The check reads
-     every live data file directly.
+   - After erase, purge and expire, no erased row is read or stored in the live files of any of seven TPC-DS tables. The
+     check reads every live data file directly.
    - At SF10 with 1 in 1000 customers erased, the GPU's share is small: conversion took 3.7-4.0 s against 2.9-3.0 s
      on the CPU twin, and the purge about as long as Spark's.
 4. **Plain reads do not pay for a GPU.**
@@ -85,7 +85,7 @@
 - **GDPR erasure:** [`data/gdpr-l40s.csv`](data/gdpr-l40s.csv). TPC-DS SF10, erasing the customers with key mod
   1000 = 0 from the seven tables that hold them.
   - Before the purge, the rows read as gone but are still stored.
-  - After purge and expiry: 0 read, 0 stored, 0 delete files left.
+  - After purge and expiry: 0 read, 0 stored in live files, 0 delete files left.
 - **Reads, for scope:**
   - [`data/tpcds-sf100-l40s.csv`](data/tpcds-sf100-l40s.csv): TPC-DS SF100 on the L40S instance; 103 of 103
     queries equal to Spark on every engine.

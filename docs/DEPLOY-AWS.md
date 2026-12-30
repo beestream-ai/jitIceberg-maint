@@ -37,7 +37,8 @@ Minimal policy, with names to replace:
 }
 ```
 
-`DeleteObject` is needed by `erase` (snapshot expiry removes the files that held erased rows). For `compact` and
+`DeleteObject` is needed by `erase` (it removes the files that held erased rows, and fails if they are still there). In a
+bucket with versioning, also expire noncurrent versions, which keep the deleted files. For `compact` and
 `convert` alone you can leave it out and expire snapshots with your usual job.
 
 ## 3. Run

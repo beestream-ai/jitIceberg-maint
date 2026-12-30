@@ -57,7 +57,7 @@ jitmaint and by Spark, every run checked): [bench/README.md](bench/README.md).
 - Against Spark on the similarly priced CPU instance, maintenance is **3.0-3.8x faster and 2.1-2.7x cheaper**.
 - LST-Bench (WP3): background compaction takes 10-13 s instead of 81-82 s, without slowing the queries it runs
   beside.
-- A GDPR erasure (delete, purge, expire) leaves no erased row read or stored, checked by reading every live file.
+- A GDPR erasure (delete, purge, expire) leaves no erased row in the table's live files, checked by reading every one.
 - Conversion commits under a concurrent CDC writer (600 of 600 attempts) and loses no delete.
 - CDC tables (CH-benCHmark from a Flink CDC pipeline, all four tables): GPU compaction is 3.4-12x faster than Spark on
   the same A10G instance, with rows and checksums unchanged (see the limitation above on output file counts).
@@ -102,7 +102,7 @@ Run `jitmaint help` for every command and option. Deploying on AWS (IAM, Glue, s
 | `compact [--sorted]` | rewrites the data files with every delete applied; bin-pack, or in the table's sort order | one |
 | `convert` | equality deletes to deletion vectors (v3) or position deletes (v2); no data file rewritten | one |
 | `delete-keys` | deletes the rows whose column holds a key from a file, as deletion vectors | one |
-| `erase` | GDPR erasure: delete-keys, compact, expire older snapshots, then verify no erased row is read or stored | three |
+| `erase` | GDPR erasure: delete-keys, compact, expire older snapshots and delete the replaced files, then verify no erased row is read or stored and those files are gone | three |
 | `stats` | distinct-value sketches (Theta) of columns, written as Puffin statistics | one |
 
 Every commit is validated against the snapshot it planned: a concurrent commit that conflicts fails jitmaint's commit,
